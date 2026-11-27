@@ -1,0 +1,142 @@
+@model IEnumerable<QuanLyThuVien.Models.Sach>
+@{
+    ViewData["Title"] = "Quản lý sách";
+}
+
+<div class="page-topline">BẢNG ĐIỀU KHIỂN <span>/</span> QUẢN LÝ SÁCH</div>
+<header class="dashboard-header flex-wrap gap-3">
+    <div class="header-copy">
+        <span class="header-eyebrow">DANH MỤC QUẢN TRỊ</span>
+        <h1>Quản lý kho sách</h1>
+        <p>Quản lý đầu sách, số lượng tồn kho, vị trí kệ và phân loại.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-dark">+ Thêm sách mới</a>
+</header>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<section class="panel">
+    <div class="panel-heading flex-wrap gap-3">
+        <div class="panel-heading-left">
+            <div>
+                <span class="section-kicker">KHO SÁCH THƯ VIỆN</span>
+                <h2>Danh sách đầu sách</h2>
+            </div>
+        </div>
+        <span class="table-count">@Model.Count() đầu sách</span>
+    </div>
+
+    <div class="p-3 border-bottom bg-light">
+        <form method="get" class="row g-2">
+            <div class="col-md-3">
+                <input type="text" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tên sách, ISBN, kệ..." />
+            </div>
+            <div class="col-md-2">
+                <select name="danhMucId" asp-items="ViewBag.DanhMucs" class="form-select">
+                    <option value="">-- Danh mục --</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="tacGiaId" asp-items="ViewBag.TacGias" class="form-select">
+                    <option value="">-- Tác giả --</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="nxbId" asp-items="ViewBag.NhaXuatBans" class="form-select">
+                    <option value="">-- Nhà xuất bản --</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-dark">Lọc</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên sách</th>
+                    <th>Danh mục / Thể loại</th>
+                    <th>Tác giả / NXB</th>
+                    <th>Số lượng</th>
+                    <th>Vị trí</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.HinhAnh))
+                            {
+                                <img src="~/img/Sach/@item.HinhAnh" alt="@item.TenSach"
+                                     style="width: 44px; height: 58px; object-fit: cover;" class="rounded border" />
+                            }
+                            else
+                            {
+                                <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted small"
+                                     style="width: 44px; height: 58px;">Trống</div>
+                            }
+                        </td>
+                        <td>
+                            <div class="book-title">@item.TenSach</div>
+                            <small class="text-muted">
+                                Mã: #@item.MaSach
+                                @(item.NamXuatBan != null ? $"• Năm {item.NamXuatBan}" : "")
+                                @(!string.IsNullOrEmpty(item.ISBN) ? $"• ISBN: {item.ISBN}" : "")
+                            </small>
+                        </td>
+                        <td>
+                            <div>@item.DanhMuc?.TenDanhMuc</div>
+                            <div class="mt-1">
+                                @foreach (var stl in item.SachTheLoais)
+                                {
+                                    <span class="badge bg-light text-dark border">@stl.TheLoai?.TenTheLoai</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div>@item.TacGia?.TenTacGia</div>
+                            <small class="text-muted">@(item.NhaXuatBan?.TenNhaXuatBan ?? "Chưa rõ NXB")</small>
+                        </td>
+                        <td>
+                            <span class="fw-bold @(item.SoLuongCon > 0 ? "text-success" : "text-danger")">@item.SoLuongCon</span> / @item.SoLuongTong
+                        </td>
+                        <td>@(item.ViTriKe ?? "—")</td>
+                        <td>
+                            @if (item.TrangThai)
+                            {
+                                <span class="badge bg-success">Hiển thị</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Ngừng phục vụ</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="Edit" asp-route-id="@item.MaSach" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <a asp-action="Delete" asp-route-id="@item.MaSach" class="btn btn-sm btn-outline-danger">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">Không tìm thấy sách nào.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<footer class="admin-footer">Hệ thống quản lý thư viện</footer>

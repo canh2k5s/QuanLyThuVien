@@ -1,0 +1,30 @@
+@model QuanLyThuVien.Models.TacGia
+@{
+    ViewData["Title"] = "Xóa tác giả";
+    int soSach = ViewBag.SoSach ?? 0;
+}
+
+<h2 class="mb-3">Xóa tác giả</h2>
+
+<div class="card">
+    <div class="card-body">
+        <p>Bạn có chắc muốn xóa tác giả <strong>@Model.TenTacGia</strong> (#@Model.MaTacGia)?</p>
+
+        @if (soSach > 0)
+        {
+            <div class="alert alert-danger">
+                Tác giả này đang có <strong>@soSach</strong> đầu sách trong thư viện. Bạn cần chuyển hoặc xóa các sách đó trước khi xóa tác giả.
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        }
+        else
+        {
+            <div class="alert alert-warning">Thao tác này không thể hoàn tác.</div>
+            <form asp-action="Delete" method="post" class="d-flex gap-2">
+                <input type="hidden" asp-for="MaTacGia" />
+                <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+            </form>
+        }
+    </div>
+</div>

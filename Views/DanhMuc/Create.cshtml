@@ -1,0 +1,49 @@
+@model QuanLyThuVien.Models.DanhMuc
+@{
+    ViewData["Title"] = "Thêm danh mục";
+}
+
+<div class="page-topline">QUẢN TRỊ / DANH MỤC / THÊM</div>
+
+<header class="dashboard-header">
+    <div class="header-copy">
+        <h1>Thêm danh mục</h1>
+        <p>Thông tin phân loại sách. Tên không được trùng với bản ghi khác.</p>
+    </div>
+</header>
+
+<section class="panel sprint-form">
+    <div class="panel-heading">
+        <h2>Thông tin danh mục</h2>
+    </div>
+
+    <div class="p-4">
+        <form method="post" asp-controller="DanhMuc" asp-action="Create" asp-antiforgery="true">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+            <div class="mb-4">
+                <label asp-for="TenDanhMuc" class="form-label fw-semibold">Tên danh mục *</label>
+                <input asp-for="TenDanhMuc" class="form-control" maxlength="100"
+                       placeholder="Nhập tên danh mục" required />
+                <span asp-validation-for="TenDanhMuc" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="MoTa" class="form-label fw-semibold">Mô tả</label>
+                <textarea asp-for="MoTa" class="form-control" rows="5" maxlength="255"
+                          placeholder="Mô tả ngắn (không bắt buộc)"></textarea>
+                <span asp-validation-for="MoTa" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn sprint-primary" type="submit">Lưu thông tin</button>
+                <a asp-controller="DanhMuc" asp-action="Index" class="btn btn-outline-secondary">
+                    Hủy / Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<partial name="_ValidationScriptsPartial" />

@@ -1,0 +1,25 @@
+@model QuanLyThuVien.Models.TaiLieuSo
+@{
+    ViewData["Title"] = "Xóa tài liệu số";
+}
+
+<h2 class="mb-3">Xóa tài liệu số</h2>
+
+<div class="card">
+    <div class="card-body">
+        <p>Bạn có chắc muốn xóa tài liệu số <strong>@Model.TenTaiLieu</strong> (#@Model.TaiLieuSoId)?</p>
+        <ul class="text-muted">
+            <li>Định dạng: @(Model.LoaiTaiLieu ?? "—")</li>
+            <li>Đường dẫn tệp: @(Model.DuongDan ?? "—")</li>
+            <li>Sách liên kết: @(Model.Sach?.TenSach ?? "Không có")</li>
+        </ul>
+
+        <div class="alert alert-danger">Thao tác này sẽ xóa cả dữ liệu trong hệ thống lẫn tệp đính kèm trên máy chủ và không thể hoàn tác.</div>
+
+        <form asp-action="Delete" method="post" class="d-flex gap-2">
+            <input type="hidden" asp-for="TaiLieuSoId" />
+            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+        </form>
+    </div>
+</div>

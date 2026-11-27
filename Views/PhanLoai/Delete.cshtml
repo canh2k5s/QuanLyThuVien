@@ -1,0 +1,51 @@
+@model PhanLoaiRow
+@{
+    Layout = "~/Views/Shared/_Sprint2Layout.cshtml";
+    var label = (string)ViewData["Label"]!;
+    var controller = (string)ViewData["Controller"]!;
+    ViewData["Title"] = "Xóa " + label;
+}
+
+<div class="page-topline">QUẢN TRỊ / SPRINT 2 / XÓA</div>
+
+<header class="dashboard-header">
+    <div class="header-copy">
+        <h1>Xóa @label</h1>
+        <p>Kiểm tra thông tin trước khi xác nhận.</p>
+    </div>
+</header>
+
+<section class="panel sprint-form">
+    <div class="panel-heading">
+        <h2>Xác nhận xóa</h2>
+    </div>
+
+    <div class="p-4">
+        <p>Bạn đang chọn <strong>@Model.Ten</strong> (#@Model.Id).</p>
+        <p>Số sách liên quan: <strong>@Model.SoSach</strong></p>
+
+        @if (Model.SoSach > 0)
+        {
+            <div class="alert alert-warning">
+                Không thể xóa vì đang có sách sử dụng @label này.
+                Hãy thay đổi phân loại của sách trước.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger">Thao tác này không thể hoàn tác.</div>
+        }
+
+        <form asp-controller="@controller" asp-action="Delete"
+              asp-route-id="@Model.Id" method="post"
+              asp-antiforgery="true" class="d-flex gap-2">
+            @if (Model.SoSach == 0)
+            {
+                <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+            }
+            <a class="btn btn-outline-secondary" asp-controller="@controller" asp-action="Index">
+                Quay lại
+            </a>
+        </form>
+    </div>
+</section>

@@ -1,0 +1,120 @@
+@model QuanLyThuVien.Models.TheLoaiListViewModel
+@{
+    ViewData["Title"] = "Quản lý thể loại";
+}
+
+<div class="page-topline">QUẢN TRỊ / THỂ LOẠI</div>
+
+<header class="dashboard-header flex-wrap">
+    <div class="header-copy">
+        <span class="header-eyebrow">QUẢN LÝ PHÂN LOẠI</span>
+        <h1>Quản lý thể loại</h1>
+        <p>Thêm, chỉnh sửa và quản lý thể loại sách trong thư viện.</p>
+    </div>
+    <a class="btn sprint-primary" asp-controller="TheLoai" asp-action="Create">+ Thêm thể loại</a>
+</header>
+
+@if (TempData["Success"] is string success)
+{
+    <div role="status" class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div role="alert" class="alert alert-danger">@error</div>
+}
+
+<!-- Thống kê -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat p-4">
+            <span class="stat-label">Tổng thể loại</span>
+            <div class="num">@Model.Total</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat p-4">
+            <span class="stat-label">Đang sử dụng</span>
+            <div class="num">@Model.Used</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat p-4">
+            <span class="stat-label">Chưa sử dụng</span>
+            <div class="num">@(Model.Total - Model.Used)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Danh sách -->
+<section class="panel">
+    <div class="panel-heading flex-wrap">
+        <h2>Danh sách thể loại</h2>
+        <form method="get" asp-controller="TheLoai" asp-action="Index" class="d-flex gap-2 flex-wrap">
+            <input name="q" value="@Model.Q" maxlength="100" class="form-control"
+                   style="width: min(240px, 100%)"
+                   placeholder="Tìm tên hoặc mô tả" aria-label="Tìm kiếm" />
+            <button class="btn sprint-primary" type="submit">Tìm kiếm</button>
+            <a class="btn btn-outline-secondary" asp-controller="TheLoai" asp-action="Index">Đặt lại</a>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên thể loại</th>
+                    <th>Mô tả</th>
+                    <th>Số sách</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Items)
+                {
+                    <tr>
+                        <td>#@row.MaTheLoai</td>
+                        <td class="fw-semibold">@row.TenTheLoai</td>
+                        <td class="sprint-description">@(row.MoTa ?? "—")</td>
+                        <td><span class="badge bg-light text-dark">@row.SoLuongSach</span></td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-outline-success"
+                                   asp-controller="TheLoai" asp-action="Edit" asp-route-id="@row.MaTheLoai">Sửa</a>
+                                <a class="btn btn-sm btn-outline-danger"
+                                   asp-controller="TheLoai" asp-action="Delete" asp-route-id="@row.MaTheLoai">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            Không tìm thấy dữ liệu. Hãy thêm mới hoặc đổi từ khóa.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Phân trang -->
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3">
+        <span class="text-muted small">Trang @Model.Page / @Model.Pages</span>
+        <div class="d-flex gap-2">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-sm btn-outline-secondary"
+                   asp-controller="TheLoai" asp-action="Index"
+                   asp-route-page="@(Model.Page - 1)" asp-route-q="@Model.Q">Trước</a>
+            }
+            @if (Model.Page < Model.Pages)
+            {
+                <a class="btn btn-sm btn-outline-secondary"
+                   asp-controller="TheLoai" asp-action="Index"
+                   asp-route-page="@(Model.Page + 1)" asp-route-q="@Model.Q">Sau</a>
+            }
+        </div>
+    </div>
+</section>

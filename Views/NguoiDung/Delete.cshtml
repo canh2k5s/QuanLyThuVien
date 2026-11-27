@@ -1,0 +1,28 @@
+@model QuanLyThuVien.Models.NguoiDungRow
+@{
+    ViewData["Title"] = "Xóa người dùng";
+}
+
+<div class="mb-3">
+    <h2 class="mb-1">Xóa người dùng</h2>
+    <p class="text-muted mb-0">Kiểm tra thông tin trước khi xác nhận xóa.</p>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">Xác nhận xóa tài khoản</h5>
+    </div>
+
+    <div class="card-body">
+        <p>Bạn đang chọn xóa người dùng <strong>@Model.HoTen</strong> (#@Model.Id) — tên đăng nhập: <code>@Model.TenDangNhap</code>.</p>
+        <p>Vai trò: <strong>@Model.VaiTroText</strong></p>
+
+        <div class="alert alert-danger">Thao tác này không thể hoàn tác.</div>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+        </form>
+    </div>
+</div>

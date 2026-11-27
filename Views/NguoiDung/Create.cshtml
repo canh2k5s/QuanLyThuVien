@@ -1,0 +1,85 @@
+@model QuanLyThuVien.Models.NguoiDungInput
+@{
+    ViewData["Title"] = "Thêm người dùng";
+}
+
+<div class="page-topline">QUẢN TRỊ / NGƯỜI DÙNG / THÊM</div>
+
+<header class="dashboard-header">
+    <div class="header-copy">
+        <h1>Thêm người dùng</h1>
+        <p>Điền đầy đủ thông tin để tạo tài khoản.</p>
+    </div>
+</header>
+
+<section class="panel sprint-form">
+    <div class="panel-heading">
+        <h2>Thông tin tài khoản</h2>
+    </div>
+
+    <div class="p-4">
+        <form method="post" asp-action="Create" asp-antiforgery="true">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="HoTen" class="form-label fw-semibold">Họ tên *</label>
+                    <input asp-for="HoTen" class="form-control" maxlength="100" placeholder="Nguyễn Văn A" required />
+                    <span asp-validation-for="HoTen" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TenDangNhap" class="form-label fw-semibold">Tên đăng nhập *</label>
+                    <input asp-for="TenDangNhap" class="form-control" maxlength="50" placeholder="nguyenvana" required />
+                    <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="MatKhau" class="form-label fw-semibold">Mật khẩu *</label>
+                    <input asp-for="MatKhau" class="form-control" type="password" maxlength="255"
+                           placeholder="Tối thiểu 6 ký tự" required />
+                    <span asp-validation-for="MatKhau" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="MaVaiTro" class="form-label fw-semibold">Vai trò *</label>
+                    <select asp-for="MaVaiTro" class="form-select">
+                        <option value="1">Quản lí</option>
+                        <option value="3">Sinh viên</option>
+                    </select>
+                    <span asp-validation-for="MaVaiTro" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label fw-semibold">Email</label>
+                    <input asp-for="Email" class="form-control" type="email" maxlength="100" placeholder="email@example.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="SoDienThoai" class="form-label fw-semibold">Số điện thoại</label>
+                    <input asp-for="SoDienThoai" class="form-control" maxlength="15" placeholder="0912345678" />
+                    <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="TrangThai" class="form-check-input" type="checkbox" />
+                        <label asp-for="TrangThai" class="form-check-label">
+                            Tài khoản đang hoạt động (bỏ tick để khóa đăng nhập)
+                        </label>
+                    </div>
+                    <span asp-validation-for="TrangThai" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button class="btn sprint-primary" type="submit">Lưu thông tin</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Hủy / Quay lại</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<partial name="_ValidationScriptsPartial" />

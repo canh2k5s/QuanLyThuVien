@@ -1,0 +1,30 @@
+@model QuanLyThuVien.Models.NhaXuatBan
+@{
+    ViewData["Title"] = "Xóa nhà xuất bản";
+    int soSach = ViewBag.SoSach ?? 0;
+}
+
+<h2 class="mb-3">Xóa nhà xuất bản</h2>
+
+<div class="card">
+    <div class="card-body">
+        <p>Bạn có chắc muốn xóa nhà xuất bản <strong>@Model.TenNhaXuatBan</strong> (#@Model.MaNhaXuatBan)?</p>
+
+        @if (soSach > 0)
+        {
+            <div class="alert alert-warning">
+                Nhà xuất bản này đang có <strong>@soSach</strong> đầu sách liên kết. Nếu xác nhận, hệ thống sẽ chuyển sang trạng thái <strong>Ngừng hoạt động</strong> thay vì xóa vĩnh viễn.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger">Thao tác này sẽ xóa vĩnh viễn và không thể hoàn tác.</div>
+        }
+
+        <form asp-action="Delete" method="post" class="d-flex gap-2">
+            <input type="hidden" asp-for="MaNhaXuatBan" />
+            <button type="submit" class="btn btn-danger">Xác nhận</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+        </form>
+    </div>
+</div>

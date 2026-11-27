@@ -1,0 +1,36 @@
+@model QuanLyThuVien.Models.TacGia
+@{
+    ViewData["Title"] = "Cập nhật tác giả";
+}
+
+<h2 class="mb-3">Cập nhật tác giả</h2>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="MaTacGia" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Tên tác giả <span class="text-danger">*</span></label>
+                    <input asp-for="TenTacGia" class="form-control" />
+                    <span asp-validation-for="TenTacGia" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Quốc tịch</label>
+                    <input asp-for="QuocTich" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea asp-for="GhiChu" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Cập nhật</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>

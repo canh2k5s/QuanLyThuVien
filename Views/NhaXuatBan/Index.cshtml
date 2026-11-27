@@ -1,0 +1,112 @@
+@model IEnumerable<QuanLyThuVien.Models.NhaXuatBan>
+@{
+    ViewData["Title"] = "Quản lý nhà xuất bản";
+    var soSachMap = ViewBag.SoSachTheoNxb as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<div class="page-topline">BẢNG ĐIỀU KHIỂN <span>/</span> NHÀ XUẤT BẢN</div>
+<header class="dashboard-header flex-wrap gap-3">
+    <div class="header-copy">
+        <span class="header-eyebrow">DANH MỤC QUẢN TRỊ</span>
+        <h1>Quản lý nhà xuất bản</h1>
+        <p>Danh sách các nhà xuất bản liên kết với thư viện.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-dark">+ Thêm nhà xuất bản</a>
+</header>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<section class="panel">
+    <div class="panel-heading flex-wrap gap-3">
+        <div class="panel-heading-left">
+            <div>
+                <span class="section-kicker">ĐỐI TÁC XUẤT BẢN</span>
+                <h2>Danh sách nhà xuất bản</h2>
+            </div>
+        </div>
+        <span class="table-count">@Model.Count() nhà xuất bản</span>
+    </div>
+
+    <div class="p-3 border-bottom bg-light">
+        <form method="get" class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tìm tên NXB, địa chỉ, email..." />
+            </div>
+            <div class="col-md-3">
+                <select name="trangThai" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="true" selected="@(ViewBag.TrangThai?.ToString() == "True" ? "selected" : null)">Hoạt động</option>
+                    <option value="false" selected="@(ViewBag.TrangThai?.ToString() == "False" ? "selected" : null)">Ngừng hoạt động</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-dark">Tìm kiếm</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên nhà xuất bản</th>
+                    <th>Địa chỉ</th>
+                    <th>Liên hệ</th>
+                    <th>Số đầu sách</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    int soSach = soSachMap.ContainsKey(item.MaNhaXuatBan) ? soSachMap[item.MaNhaXuatBan] : 0;
+                    <tr>
+                        <td>#@item.MaNhaXuatBan</td>
+                        <td>
+                            <div class="book-title">@item.TenNhaXuatBan</div>
+                            @if (!string.IsNullOrEmpty(item.Website))
+                            {
+                                <small class="text-muted">@item.Website</small>
+                            }
+                        </td>
+                        <td>@(item.DiaChi ?? "—")</td>
+                        <td>
+                            <div class="small">@(item.SoDienThoai ?? "—")</div>
+                            <div class="small text-muted">@(item.Email ?? "—")</div>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">@soSach cuốn</span></td>
+                        <td>
+                            @if (item.TrangThai)
+                            {
+                                <span class="badge bg-success">Hoạt động</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Ngừng hoạt động</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="Edit" asp-route-id="@item.MaNhaXuatBan" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <a asp-action="Delete" asp-route-id="@item.MaNhaXuatBan" class="btn btn-sm btn-outline-danger">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">Không có dữ liệu nhà xuất bản.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<footer class="admin-footer">Hệ thống quản lý thư viện</footer>

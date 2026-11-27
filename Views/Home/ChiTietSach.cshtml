@@ -1,0 +1,133 @@
+@model QuanLyThuVien.Models.Sach
+@{
+    ViewData["Title"] = Model.TenSach;
+    var theLoais = Model.SachTheLoais
+        .Where(x => x.TheLoai != null)
+        .Select(x => x.TheLoai!.TenTheLoai)
+        .ToList();
+    var taiLieuDinhKem = ViewBag.TaiLieuDinhKem as List<QuanLyThuVien.Models.TaiLieuSo> ?? new List<QuanLyThuVien.Models.TaiLieuSo>();
+}
+
+<section class="container py-4">
+    <div class="mb-3">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">&larr; Quay lại danh sách sách</a>
+    </div>
+
+    <div class="panel p-4 bg-white rounded-3 shadow-sm border">
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                {
+                    <img src="~/img/Sach/@Model.HinhAnh" alt="@Model.TenSach"
+                         class="img-fluid rounded border shadow-sm"
+                         style="max-height: 400px; width: 100%; object-fit: cover;" />
+                }
+                else
+                {
+                    <div class="cover c1 d-flex align-items-center justify-content-center rounded"
+                         style="height: 360px; font-size: 1.25rem;">
+                        @Model.TenSach
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-8 d-flex flex-column">
+                <div class="mb-2">
+                    <span class="badge bg-light text-dark border me-1">@Model.DanhMuc?.TenDanhMuc</span>
+                    @foreach (var tl in theLoais)
+                    {
+                        <span class="badge bg-light text-secondary border me-1">@tl</span>
+                    }
+                </div>
+
+                <h1 class="h3 fw-bold mb-2">@Model.TenSach</h1>
+                <p class="text-muted mb-3">
+                    Tác giả: <strong class="text-dark">@(Model.TacGia?.TenTacGia ?? "Đang cập nhật")</strong>
+                    @if (Model.NamXuatBan != null)
+                    {
+                        <span> · Xuất bản năm <strong>@Model.NamXuatBan</strong></span>
+                    }
+                </p>
+
+                <div class="row g-3 py-3 border-top border-bottom mb-3 small">
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block">Nhà xuất bản</span>
+                        <strong>@(Model.NhaXuatBan?.TenNhaXuatBan ?? "Đang cập nhật")</strong>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block">Mã ISBN</span>
+                        <strong>@(string.IsNullOrEmpty(Model.ISBN) ? "Chưa cập nhật" : Model.ISBN)</strong>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block">Vị trí kệ sách</span>
+                        <strong>@(string.IsNullOrEmpty(Model.ViTriKe) ? "Đang cập nhật" : "Kệ " + Model.ViTriKe)</strong>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block">Tình trạng trong kho</span>
+                        @if (Model.SoLuongCon > 0)
+                        {
+                            <span class="badge badge-ok">Còn @Model.SoLuongCon / @Model.SoLuongTong cuốn</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-out">Đã hết sách (0 / @Model.SoLuongTong)</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold">Giới thiệu nội dung</h6>
+                    <p class="text-muted mb-0" style="white-space: pre-line; line-height: 1.6;">
+                        @(string.IsNullOrWhiteSpace(Model.MoTa) ? "Hiện chưa có mô tả chi tiết cho cuốn sách này." : Model.MoTa)
+                    </p>
+                </div>
+
+                @if (taiLieuDinhKem.Any())
+                {
+                    <div class="mb-4 p-3 rounded-3 bg-light border">
+                        <h6 class="fw-bold mb-2">Tài liệu số / Bản đọc điện tử đính kèm</h6>
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var tl in taiLieuDinhKem)
+                            {
+                                <div class="d-flex justify-content-between align-items-center bg-white p-2 rounded border">
+                                    <div>
+                                        <span class="badge bg-info text-dark me-1">@(tl.LoaiTaiLieu ?? "FILE")</span>
+                                        <span class="fw-medium">@tl.TenTaiLieu</span>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(tl.DuongDan))
+                                    {
+                                        <div class="d-flex gap-1">
+                                            <a asp-action="DocTaiLieu" asp-route-id="@tl.TaiLieuSoId" class="btn btn-sm btn-outline-primary">Đọc trực tuyến</a>
+                                            <a href="@tl.DuongDan" download class="btn btn-sm btn-outline-secondary">Tải về</a>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="mt-auto d-flex gap-2">
+                    <button class="btn btn-teal px-4" disabled="@(Model.SoLuongCon <= 0)"
+                            data-ten="@Model.TenSach" onclick="dk(this.dataset.ten)">
+                        Đăng ký mượn sách
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Xem sách khác</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="dk" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Đăng ký mượn sách</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><p id="dkTen" class="fw-semibold"></p>
+        <label class="form-label">Số lượng</label><input id="dkSl" type="number" min="1" max="@Model.SoLuongCon" value="1" class="form-control">
+        <div class="form-text">Phiếu sẽ ở trạng thái “Chờ duyệt” cho đến khi thủ thư xác nhận.</div></div>
+    <div class="modal-footer"><button class="btn btn-teal" data-bs-dismiss="modal" onclick="alert('Đã gửi đăng ký. Theo dõi tại tab Lịch sử mượn trả.')">Gửi đăng ký</button></div>
+</div></div></div>
+
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function dk(t){document.getElementById('dkTen').textContent=t;new bootstrap.Modal('#dk').show()}
+</script>

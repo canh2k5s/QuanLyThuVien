@@ -1,0 +1,129 @@
+@model IEnumerable<QuanLyThuVien.Models.TaiLieuSo>
+@{
+    ViewData["Title"] = "Quản lý tài liệu số";
+    var loaiList = ViewBag.LoaiList as List<string> ?? new List<string>();
+}
+
+<div class="page-topline">BẢNG ĐIỀU KHIỂN <span>/</span> TÀI LIỆU SỐ</div>
+<header class="dashboard-header flex-wrap gap-3">
+    <div class="header-copy">
+        <span class="header-eyebrow">DANH MỤC QUẢN TRỊ</span>
+        <h1>Quản lý tài liệu số</h1>
+        <p>Quản lý kho giáo trình điện tử, file PDF, tài liệu học tập trực tuyến.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-dark">+ Tải lên tài liệu</a>
+</header>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<section class="panel">
+    <div class="panel-heading flex-wrap gap-3">
+        <div class="panel-heading-left">
+            <div>
+                <span class="section-kicker">KHO HỌC LIỆU SỐ</span>
+                <h2>Danh sách tài liệu số</h2>
+            </div>
+        </div>
+        <span class="table-count">@Model.Count() tài liệu</span>
+    </div>
+
+    <div class="p-3 border-bottom bg-light">
+        <form method="get" class="row g-2">
+            <div class="col-md-4">
+                <input type="text" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tìm tên tài liệu, mô tả..." />
+            </div>
+            <div class="col-md-2">
+                <select name="loai" class="form-select">
+                    <option value="">-- Định dạng --</option>
+                    @foreach (var item in loaiList)
+                    {
+                        <option value="@item" selected="@(ViewBag.Loai == item ? "selected" : null)">@item</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="sachId" asp-items="ViewBag.Sachs" class="form-select">
+                    <option value="">-- Gắn với đầu sách --</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-dark">Lọc</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên tài liệu</th>
+                    <th>Định dạng</th>
+                    <th>Sách liên kết</th>
+                    <th>Ngày tải lên</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>#@item.TaiLieuSoId</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.TaiLieuSoId" class="book-title text-decoration-none text-dark">
+                                @item.TenTaiLieu
+                            </a>
+                            @if (!string.IsNullOrEmpty(item.MoTa))
+                            {
+                                <small class="text-muted d-block text-truncate" style="max-width: 260px;">@item.MoTa</small>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge bg-info text-dark">@(item.LoaiTaiLieu ?? "FILE")</span>
+                        </td>
+                        <td>
+                            @if (item.Sach != null)
+                            {
+                                <span>@item.Sach.TenSach</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Tài liệu độc lập</span>
+                            }
+                        </td>
+                        <td>@item.NgayTaiLen.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            @if (item.TrangThai)
+                            {
+                                <span class="badge bg-success">Hiển thị</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Đang ẩn</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="Details" asp-route-id="@item.TaiLieuSoId" class="btn btn-sm btn-outline-secondary">Xem</a>
+                                <a asp-action="Edit" asp-route-id="@item.TaiLieuSoId" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <a asp-action="Delete" asp-route-id="@item.TaiLieuSoId" class="btn btn-sm btn-outline-danger">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">Chưa có tài liệu số nào.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<footer class="admin-footer">Hệ thống quản lý thư viện</footer>

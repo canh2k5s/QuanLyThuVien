@@ -1,0 +1,56 @@
+@model PhanLoaiInput
+@{
+    Layout = "~/Views/Shared/_Sprint2Layout.cshtml";
+    var label = (string)ViewData["Label"]!;
+    var controller = (string)ViewData["Controller"]!;
+    var id = ViewData["Id"];
+    var action = id == null ? "Create" : "Edit";
+    ViewData["Title"] = (id == null ? "Thêm " : "Sửa ") + label;
+}
+
+<div class="page-topline">QUẢN TRỊ / @label.ToUpper()</div>
+
+<header class="dashboard-header">
+    <div class="header-copy">
+        <h1>@ViewData["Title"]</h1>
+        <p>Thông tin phân loại sách. Tên không được trùng với bản ghi khác.</p>
+    </div>
+</header>
+
+<section class="panel sprint-form">
+    <div class="panel-heading">
+        <h2>Thông tin @label</h2>
+    </div>
+
+    <div class="p-4">
+        <form method="post" asp-controller="@controller" asp-action="@action"
+              asp-route-id="@id" asp-antiforgery="true">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+            <div class="mb-4">
+                <label asp-for="Ten" class="form-label fw-semibold">Tên @label *</label>
+                <input asp-for="Ten" class="form-control" maxlength="100"
+                       placeholder="Nhập tên" required />
+                <span asp-validation-for="Ten" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="MoTa" class="form-label fw-semibold"></label>
+                <textarea asp-for="MoTa" class="form-control" rows="5" maxlength="255"
+                          placeholder="Mô tả ngắn (không bắt buộc)"></textarea>
+                <span asp-validation-for="MoTa" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn sprint-primary" type="submit">Lưu thông tin</button>
+                <a asp-controller="@controller" asp-action="Index" class="btn btn-outline-secondary">
+                    Hủy / Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<partial name="_ValidationScriptsPartial" />

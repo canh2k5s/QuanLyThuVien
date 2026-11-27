@@ -1,0 +1,144 @@
+@model QuanLyThuVien.Models.NguoiDungList
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h2 class="mb-1">Quản lý người dùng</h2>
+        <p class="text-muted mb-0">Thêm, chỉnh sửa, khóa và phân quyền tài khoản trong hệ thống thư viện.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">+ Thêm người dùng</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <span class="text-muted small">Tổng người dùng</span>
+            <h3 class="mb-0 mt-1">@Model.Total</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <span class="text-muted small">Đang hoạt động</span>
+            <h3 class="mb-0 mt-1 text-success">@Model.Active</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <span class="text-muted small">Đã khóa</span>
+            <h3 class="mb-0 mt-1 text-secondary">@Model.Locked</h3>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
+        <h5 class="mb-0">Danh sách người dùng</h5>
+
+        <form method="get" asp-action="Index" class="d-flex gap-2 flex-wrap align-items-center">
+            <input name="q" value="@Model.Q" maxlength="100" class="form-control"
+                   style="width: 220px;"
+                   placeholder="Tìm tên, email, SĐT..." />
+
+            <select name="vaiTro" class="form-select" style="width: 170px;" onchange="this.form.submit()">
+                <option value="">-- Tất cả vai trò --</option>
+                <option value="1" selected="@(Model.FilterVaiTro == 1 ? "selected" : null)">Quản lí</option>
+                <option value="3" selected="@(Model.FilterVaiTro == 3 ? "selected" : null)">Sinh viên</option>
+            </select>
+
+            <button class="btn btn-primary" type="submit">Tìm</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Đặt lại</a>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã</th>
+                    <th>Họ tên</th>
+                    <th>Tên đăng nhập</th>
+                    <th>Liên hệ</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Items)
+                {
+                    <tr>
+                        <td>#@row.Id</td>
+                        <td class="fw-semibold">@row.HoTen</td>
+                        <td>@row.TenDangNhap</td>
+                        <td>
+                            <div class="small">@(row.Email ?? "—")</div>
+                            <div class="small text-muted">@(row.SoDienThoai ?? "—")</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">@row.VaiTroText</span>
+                        </td>
+                        <td>
+                            @if (row.TrangThai)
+                            {
+                                <span class="badge bg-success">Hoạt động</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Đã khóa</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-outline-primary"
+                                   asp-action="Edit" asp-route-id="@row.Id">Sửa</a>
+                                <a class="btn btn-sm btn-outline-danger"
+                                   asp-action="Delete" asp-route-id="@row.Id">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            Không tìm thấy người dùng nào phù hợp.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer bg-white d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <span class="text-muted small">Trang @Model.Page / @Model.Pages</span>
+        <div class="d-flex gap-2">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-sm btn-outline-secondary"
+                   asp-action="Index"
+                   asp-route-page="@(Model.Page - 1)"
+                   asp-route-q="@Model.Q"
+                   asp-route-vaiTro="@Model.FilterVaiTro">Trước</a>
+            }
+            @if (Model.Page < Model.Pages)
+            {
+                <a class="btn btn-sm btn-outline-secondary"
+                   asp-action="Index"
+                   asp-route-page="@(Model.Page + 1)"
+                   asp-route-q="@Model.Q"
+                   asp-route-vaiTro="@Model.FilterVaiTro">Sau</a>
+            }
+        </div>
+    </div>
+</div>

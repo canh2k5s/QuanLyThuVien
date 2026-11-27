@@ -1,0 +1,89 @@
+@model IEnumerable<QuanLyThuVien.Models.TacGia>
+@{
+    ViewData["Title"] = "Quản lý tác giả";
+    var soSachMap = ViewBag.SoSachTheoTacGia as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<div class="page-topline">BẢNG ĐIỀU KHIỂN <span>/</span> TÁC GIẢ</div>
+<header class="dashboard-header flex-wrap gap-3">
+    <div class="header-copy">
+        <span class="header-eyebrow">DANH MỤC QUẢN TRỊ</span>
+        <h1>Quản lý tác giả</h1>
+        <p>Quản lý thông tin tác giả của các đầu sách trong thư viện.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-dark">+ Thêm tác giả</a>
+</header>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<section class="panel">
+    <div class="panel-heading flex-wrap gap-3">
+        <div class="panel-heading-left">
+            <div>
+                <span class="section-kicker">DỮ LIỆU TÁC GIẢ</span>
+                <h2>Danh sách tác giả</h2>
+            </div>
+        </div>
+        <span class="table-count">@Model.Count() tác giả</span>
+    </div>
+
+    <div class="p-3 border-bottom bg-light">
+        <form method="get" class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tìm tên tác giả, quốc tịch..." />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-dark">Tìm kiếm</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên tác giả</th>
+                    <th>Quốc tịch</th>
+                    <th>Ghi chú</th>
+                    <th>Số đầu sách</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    int soSach = soSachMap.ContainsKey(item.MaTacGia) ? soSachMap[item.MaTacGia] : 0;
+                    <tr>
+                        <td>#@item.MaTacGia</td>
+                        <td class="book-title">@item.TenTacGia</td>
+                        <td>@(item.QuocTich ?? "—")</td>
+                        <td>@(item.GhiChu ?? "—")</td>
+                        <td><span class="badge bg-light text-dark border">@soSach cuốn</span></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="Edit" asp-route-id="@item.MaTacGia" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <a asp-action="Delete" asp-route-id="@item.MaTacGia" class="btn btn-sm btn-outline-danger">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">Không có dữ liệu tác giả.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<footer class="admin-footer">Hệ thống quản lý thư viện</footer>

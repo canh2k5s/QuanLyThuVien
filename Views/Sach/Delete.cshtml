@@ -1,0 +1,27 @@
+@model QuanLyThuVien.Models.Sach
+@{
+    ViewData["Title"] = "Xóa sách";
+}
+
+<h2 class="mb-3">Xóa sách</h2>
+
+<div class="card">
+    <div class="card-body">
+        <p>Bạn có chắc muốn xóa cuốn sách <strong>@Model.TenSach</strong> (#@Model.MaSach)?</p>
+        <ul class="text-muted">
+            <li>Tác giả: @(Model.TacGia?.TenTacGia ?? "—")</li>
+            <li>Danh mục: @(Model.DanhMuc?.TenDanhMuc ?? "—")</li>
+            <li>Nhà xuất bản: @(Model.NhaXuatBan?.TenNhaXuatBan ?? "—")</li>
+        </ul>
+
+        <div class="alert alert-warning">
+            Nếu sách này đã từng có dữ liệu mượn/trả, hệ thống sẽ tự động chuyển sang trạng thái <strong>Ngừng phục vụ</strong> để bảo toàn lịch sử phiếu mượn.
+        </div>
+
+        <form asp-action="Delete" method="post" class="d-flex gap-2">
+            <input type="hidden" asp-for="MaSach" />
+            <button type="submit" class="btn btn-danger">Xác nhận</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+        </form>
+    </div>
+</div>

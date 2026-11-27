@@ -1,0 +1,48 @@
+@model QuanLyThuVien.Models.DanhMucItemViewModel
+@{
+    ViewData["Title"] = "Xóa danh mục";
+}
+
+<div class="page-topline">QUẢN TRỊ / DANH MỤC / XÓA</div>
+
+<header class="dashboard-header">
+    <div class="header-copy">
+        <h1>Xóa danh mục</h1>
+        <p>Kiểm tra thông tin trước khi xác nhận.</p>
+    </div>
+</header>
+
+<section class="panel sprint-form">
+    <div class="panel-heading">
+        <h2>Xác nhận xóa</h2>
+    </div>
+
+    <div class="p-4">
+        <p>Bạn đang chọn <strong>@Model.TenDanhMuc</strong> (#@Model.MaDanhMuc).</p>
+        <p>Số sách liên quan: <strong>@Model.SoLuongSach</strong></p>
+
+        @if (Model.SoLuongSach > 0)
+        {
+            <div class="alert alert-warning">
+                Không thể xóa vì đang có sách sử dụng danh mục này.
+                Hãy thay đổi phân loại của sách trước.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger">Thao tác này không thể hoàn tác.</div>
+        }
+
+        <form asp-controller="DanhMuc" asp-action="Delete"
+              asp-route-id="@Model.MaDanhMuc" method="post"
+              asp-antiforgery="true" class="d-flex gap-2">
+            @if (Model.SoLuongSach == 0)
+            {
+                <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+            }
+            <a class="btn btn-outline-secondary" asp-controller="DanhMuc" asp-action="Index">
+                Quay lại
+            </a>
+        </form>
+    </div>
+</section>

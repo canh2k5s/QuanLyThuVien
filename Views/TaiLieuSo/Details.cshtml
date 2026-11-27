@@ -1,0 +1,80 @@
+@model QuanLyThuVien.Models.TaiLieuSo
+@{
+    ViewData["Title"] = "Xem tài liệu số - " + Model.TenTaiLieu;
+    bool fileTonTai = ViewBag.FileTonTai ?? false;
+    var ext = System.IO.Path.GetExtension(Model.DuongDan ?? "").ToLower();
+    bool laPdf = ext == ".pdf";
+    bool laAnh = ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp";
+    bool laTxt = ext == ".txt";
+}
+
+<div class="page-topline">BẢNG ĐIỀU KHIỂN <span>/</span> TÀI LIỆU SỐ <span>/</span> XEM TÀI LIỆU</div>
+<header class="dashboard-header flex-wrap gap-3">
+    <div class="header-copy">
+        <span class="header-eyebrow">CHI TIẾT HỌC LIỆU SỐ</span>
+        <h1>@Model.TenTaiLieu</h1>
+        <p>Mã: #@Model.TaiLieuSoId • Định dạng: @(Model.LoaiTaiLieu ?? "FILE") • Tải lên: @Model.NgayTaiLen.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+    <div class="d-flex gap-2">
+        @if (fileTonTai && !string.IsNullOrEmpty(Model.DuongDan))
+        {
+            <a href="@Model.DuongDan" download class="btn btn-outline-primary">Tải về máy</a>
+        }
+        <a asp-action="Edit" asp-route-id="@Model.TaiLieuSoId" class="btn btn-dark">Chỉnh sửa / Thay file</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</header>
+
+<section class="panel mb-4">
+    <div class="p-3 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <strong>Sách liên kết:</strong> @(Model.Sach?.TenSach ?? "Tài liệu độc lập")
+            @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+            {
+                <span class="text-muted ms-2">| @Model.MoTa</span>
+            }
+        </div>
+        @if (Model.TrangThai)
+        {
+            <span class="badge bg-success">Đang hiển thị cho độc giả</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Đang ẩn</span>
+        }
+    </div>
+
+    @if (!fileTonTai)
+    {
+        <div class="p-5 text-center">
+            <h5 class="fw-bold text-danger mb-2">Chưa tìm thấy tệp vật lý trên máy chủ</h5>
+            <p class="text-muted mb-3">
+                Đường dẫn hiện tại (<code>@(Model.DuongDan ?? "trống")</code>) là dữ liệu mẫu hoặc tệp đã bị xóa khỏi thư mục <code>wwwroot</code>.<br />
+                Bạn hãy bấm nút bên dưới để chọn một tệp PDF/DOCX từ máy tính tải lên.
+            </p>
+            <a asp-action="Edit" asp-route-id="@Model.TaiLieuSoId" class="btn btn-dark">Tải tệp từ máy tính lên ngay</a>
+        </div>
+    }
+    else if (laPdf || laTxt)
+    {
+        <iframe src="@Model.DuongDan#toolbar=1&navpanes=0"
+                title="@Model.TenTaiLieu"
+                style="width: 100%; height: 80vh; border: none; display: block;">
+        </iframe>
+    }
+    else if (laAnh)
+    {
+        <div class="p-4 text-center bg-light">
+            <img src="@Model.DuongDan" alt="@Model.TenTaiLieu" class="img-fluid rounded shadow-sm" />
+        </div>
+    }
+    else
+    {
+        <div class="p-5 text-center">
+            <h5 class="fw-bold mb-2">Định dạng tệp (@ext.ToUpper()) chưa hỗ trợ xem trực tiếp trên trình duyệt</h5>
+            <p class="text-muted mb-3">Bạn có thể tải tệp về máy để mở bằng ứng dụng tương ứng.</p>
+            <a href="@Model.DuongDan" download class="btn btn-dark">Tải tệp về máy</a>
+        </div>
+    }
+</section>
+<footer class="admin-footer">Hệ thống quản lý thư viện</footer>

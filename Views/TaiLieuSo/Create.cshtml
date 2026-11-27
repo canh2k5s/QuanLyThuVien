@@ -1,0 +1,55 @@
+@model QuanLyThuVien.Models.TaiLieuSo
+@{
+    ViewData["Title"] = "Tải lên tài liệu số";
+}
+
+<h2 class="mb-3">Tải lên tài liệu số mới</h2>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label">Tên tài liệu <span class="text-danger">*</span></label>
+                    <input asp-for="TenTaiLieu" class="form-control" placeholder="vd: Giáo trình Lập trình C# căn bản" />
+                    <span asp-validation-for="TenTaiLieu" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Định dạng (tự nhận diện nếu bỏ trống)</label>
+                    <input asp-for="LoaiTaiLieu" class="form-control" placeholder="vd: PDF, DOCX" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Tệp tài liệu <span class="text-danger">*</span></label>
+                    <input type="file" name="fileTaiLieu" accept=".pdf,.doc,.docx,.epub,.ppt,.pptx,.txt" class="form-control" />
+                    <span asp-validation-for="DuongDan" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Liên kết với đầu sách (nếu có)</label>
+                    <select asp-for="SachId" asp-items="ViewBag.Sachs" class="form-select">
+                        <option value="">-- Không liên kết sách giấy --</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Mô tả tài liệu</label>
+                    <textarea asp-for="MoTa" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="TrangThai" class="form-check-input" />
+                        <label asp-for="TrangThai" class="form-check-label">Cho phép độc giả xem và tải xuống</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-dark">Tải lên</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,108 @@
+@model QuanLyThuVien.Models.Sach
+@{
+    ViewData["Title"] = "Cập nhật thông tin sách";
+    var theLoais = ViewBag.TheLoais as List<QuanLyThuVien.Models.TheLoai> ?? new List<QuanLyThuVien.Models.TheLoai>();
+    var selectedIds = ViewBag.SelectedTheLoais as int[] ?? Array.Empty<int>();
+}
+
+<h2 class="mb-3">Cập nhật thông tin sách</h2>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="MaSach" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label">Tên sách <span class="text-danger">*</span></label>
+                    <input asp-for="TenSach" class="form-control" />
+                    <span asp-validation-for="TenSach" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Mã ISBN (10 hoặc 13 số)</label>
+                    <input asp-for="ISBN" class="form-control" placeholder="vd: 978-604-2-12345-6" />
+                    <span asp-validation-for="ISBN" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Danh mục <span class="text-danger">*</span></label>
+                    <select asp-for="MaDanhMuc" asp-items="ViewBag.DanhMucs" class="form-select"></select>
+                    <span asp-validation-for="MaDanhMuc" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Tác giả <span class="text-danger">*</span></label>
+                    <select asp-for="MaTacGia" asp-items="ViewBag.TacGias" class="form-select"></select>
+                    <span asp-validation-for="MaTacGia" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Nhà xuất bản</label>
+                    <select asp-for="MaNhaXuatBan" asp-items="ViewBag.NhaXuatBans" class="form-select">
+                        <option value="">-- Chọn nhà xuất bản --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Năm xuất bản</label>
+                    <input asp-for="NamXuatBan" type="number" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Tổng số lượng</label>
+                    <input asp-for="SoLuongTong" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Số lượng còn</label>
+                    <input asp-for="SoLuongCon" type="number" min="0" class="form-control" />
+                    <span asp-validation-for="SoLuongCon" class="text-danger"></span>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Vị trí kệ</label>
+                    <input asp-for="ViTriKe" class="form-control" />
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Thể loại</label>
+                    <div class="border rounded p-3 d-flex flex-wrap gap-3">
+                        @foreach (var tl in theLoais)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="selectedTheLoais"
+                                       value="@tl.MaTheLoai" id="tl_@tl.MaTheLoai"
+                                       checked="@(selectedIds.Contains(tl.MaTheLoai) ? "checked" : null)" />
+                                <label class="form-check-label" for="tl_@tl.MaTheLoai">@tl.TenTheLoai</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Đổi ảnh bìa mới (bỏ trống nếu giữ ảnh cũ)</label>
+                    <input type="file" name="anhBia" accept="image/*" class="form-control" />
+                    @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                    {
+                        <div class="mt-2">
+                            <img src="~/img/Sach/@Model.HinhAnh" alt="Ảnh hiện tại" style="height: 80px;" class="rounded border" />
+                        </div>
+                    }
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Mô tả nội dung</label>
+                    <textarea asp-for="MoTa" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="TrangThai" class="form-check-input" />
+                        <label asp-for="TrangThai" class="form-check-label">Cho phép hiển thị & mượn</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-dark">Cập nhật</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>

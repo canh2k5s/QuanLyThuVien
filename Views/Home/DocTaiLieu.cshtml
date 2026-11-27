@@ -1,0 +1,77 @@
+@model QuanLyThuVien.Models.TaiLieuSo
+@{
+    ViewData["Title"] = "Đọc trực tuyến - " + Model.TenTaiLieu;
+    var ext = System.IO.Path.GetExtension(Model.DuongDan ?? "").ToLower();
+    bool laPdf = ext == ".pdf";
+    bool laAnh = ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp";
+    bool laTxt = ext == ".txt";
+}
+
+<section class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">&larr; Về trang chủ</a>
+            @if (Model.SachId != null)
+            {
+                <a asp-action="ChiTietSach" asp-route-id="@Model.SachId" class="btn btn-sm btn-outline-secondary">
+                    Xem thông tin sách giấy
+                </a>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(Model.DuongDan))
+        {
+            <div class="d-flex gap-2">
+                <a href="@Model.DuongDan" target="_blank" class="btn btn-sm btn-outline-primary">Mở toàn màn hình</a>
+                <a href="@Model.DuongDan" download class="btn btn-sm btn-teal">Tải tài liệu về máy</a>
+            </div>
+        }
+    </div>
+
+    <div class="panel p-3 p-md-4 bg-white rounded-3 shadow-sm border mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div>
+                <span class="badge bg-info text-dark me-1">@(Model.LoaiTaiLieu ?? "TÀI LIỆU SỐ")</span>
+                <small class="text-muted">Cập nhật: @Model.NgayTaiLen.ToString("dd/MM/yyyy HH:mm")</small>
+                <h1 class="h4 fw-bold mt-2 mb-1">@Model.TenTaiLieu</h1>
+                @if (Model.Sach != null)
+                {
+                    <div class="small text-muted">
+                        Thuộc đầu sách: <a asp-action="ChiTietSach" asp-route-id="@Model.SachId" class="fw-semibold text-decoration-none">@Model.Sach.TenSach</a>
+                    </div>
+                }
+            </div>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+        {
+            <p class="text-muted small mt-2 mb-0 pt-2 border-top">@Model.MoTa</p>
+        }
+    </div>
+
+    <div class="panel bg-white rounded-3 shadow-sm border overflow-hidden">
+        @if (string.IsNullOrEmpty(Model.DuongDan))
+        {
+            <div class="p-5 text-center text-muted">Tài liệu này chưa có tệp đính kèm.</div>
+        }
+        else if (laPdf || laTxt)
+        {
+            <iframe src="@Model.DuongDan#toolbar=1&navpanes=0"
+                    title="@Model.TenTaiLieu"
+                    style="width: 100%; height: 82vh; border: none; display: block;">
+            </iframe>
+        }
+        else if (laAnh)
+        {
+            <div class="p-4 text-center bg-light">
+                <img src="@Model.DuongDan" alt="@Model.TenTaiLieu" class="img-fluid rounded shadow-sm" />
+            </div>
+        }
+        else
+        {
+            <div class="p-5 text-center">
+                <h5 class="fw-bold mb-2">Định dạng tệp (@ext.ToUpper()) chưa hỗ trợ xem trực tiếp trên trình duyệt</h5>
+                <p class="text-muted mb-3">Bạn có thể tải tệp về máy để mở bằng Microsoft Word / PowerPoint (hoặc tải file PDF lên ở trang Quản trị để đọc trực tuyến).</p>
+                <a href="@Model.DuongDan" download class="btn btn-teal px-4">Tải về máy ngay</a>
+            </div>
+        }
+    </div>
+</section>
